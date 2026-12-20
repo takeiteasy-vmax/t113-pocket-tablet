@@ -1,0 +1,19 @@
+name: Qt Linux build and smoke test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y qtbase5-dev qtmultimedia5-dev libqt5multimedia5-plugins
+      - run: mkdir build && cd build && qmake ../pocket-tablet.pro && make -j2
+      - run: mkdir build-tests && cd build-tests && qmake ../tests/tests.pro && make -j2 && ./tablet-tests
+      - run: g++ -shared -fPIC tests/mock_tplayer.cpp -o build-tests/libtplayer.so && POCKET_TEST_TPLAYER=1 LD_LIBRARY_PATH="$PWD/build-tests" ./build-tests/tablet-tests
+      - run: python3 tests/test_wifi_socket.py ./build-tests/tablet-tests
+      - run: mkdir -p preview-media && touch preview-media/'Episode 01.mp4' preview-media/'Episode 02.mp4' && QT_QPA_PLATFORM=offscreen ./build/pocket-tablet --media-dir preview-media --screenshot tablet.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-preview
+          path: tablet.png

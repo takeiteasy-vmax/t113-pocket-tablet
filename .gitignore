@@ -1,0 +1,8 @@
+/build*/
+/.qmake.stash
+/Makefile
+*.o
+moc_*
+*.moc
+*.user
+tablet.png
