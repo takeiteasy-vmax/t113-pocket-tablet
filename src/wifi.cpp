@@ -130,7 +130,8 @@ QString wifiStatus(const QString &socketPath)
     const auto reply = control.request("STATUS");
     if (reply.isEmpty()) return QStringLiteral("Wi-Fi service unavailable");
     return QStringLiteral("%1  %2  %3").arg(QString::fromUtf8(field(reply, "wpa_state")),
-        QString::fromUtf8(field(reply, "ssid")), QString::fromUtf8(field(reply, "ip_address"))).trimmed();
+        QString::fromUtf8(unescapeSsid(field(reply, "ssid"))),
+        QString::fromUtf8(field(reply, "ip_address"))).trimmed();
 }
 
 WifiResult scanWifi(const QString &socketPath)

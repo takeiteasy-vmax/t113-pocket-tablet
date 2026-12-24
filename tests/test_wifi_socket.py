@@ -9,6 +9,8 @@ import threading
 
 def main():
     commands = []
+    ssid = "Pocket 实验室".encode("utf-8")
+    escaped_ssid = b"".join(b"\\x%02x" % byte for byte in ssid)
     with tempfile.TemporaryDirectory() as directory:
         path = os.path.join(directory, "wlan0")
         with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as server:
@@ -25,11 +27,11 @@ def main():
                     commands.append(command)
                     if command == b"SCAN_RESULTS":
                         reply = b"bssid / frequency / signal level / flags / ssid\n"
-                        reply += b"aa:bb:cc:dd:ee:ff\t2412\t-35\t[WPA2-PSK-CCMP][ESS]\tPocket Lab\n"
+                        reply += b"aa:bb:cc:dd:ee:ff\t2412\t-35\t[WPA2-PSK-CCMP][ESS]\t" + escaped_ssid + b"\n"
                     elif command == b"ADD_NETWORK":
                         reply = b"7\n"
                     elif command == b"STATUS":
-                        reply = b"wpa_state=COMPLETED\nid=7\nssid=Pocket Lab\nip_address=192.0.2.10\n"
+                        reply = b"wpa_state=COMPLETED\nid=7\nssid=" + escaped_ssid + b"\nip_address=192.0.2.10\n"
                     else:
                         reply = b"OK\n"
                     server.sendto(reply, peer)
@@ -43,7 +45,7 @@ def main():
                 done.set()
                 thread.join(2)
     assert commands[:7] == [b"SCAN", b"SCAN_RESULTS", b"ADD_NETWORK",
-                            b"SET_NETWORK 7 ssid 506f636b6574204c6162",
+                            b"SET_NETWORK 7 ssid " + ssid.hex().encode(),
                             b"SET_NETWORK 7 key_mgmt WPA-PSK",
                             b'SET_NETWORK 7 psk "demo-password"', b"SELECT_NETWORK 7"]
     assert b"SAVE_CONFIG" in commands

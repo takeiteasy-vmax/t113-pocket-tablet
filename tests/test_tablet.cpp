@@ -34,10 +34,10 @@ private slots:
         if (socket.isEmpty()) QSKIP("Fake wpa_supplicant service unavailable");
         const auto result = scanWifi(socket);
         QCOMPARE(result.networks.size(), 1);
-        QCOMPARE(result.networks.first().ssid, QByteArray("Pocket Lab"));
+        QCOMPARE(result.networks.first().ssid, QStringLiteral("Pocket 实验室").toUtf8());
         const QString connection = connectWifi(socket, result.networks.first(), "demo-password");
         QVERIFY(connection.startsWith("Connected"));
-        QVERIFY(wifiStatus(socket).contains("192.0.2.10"));
+        QCOMPARE(wifiStatus(socket), QStringLiteral("COMPLETED  Pocket 实验室  192.0.2.10"));
     }
     void missingPlayer()
     {
